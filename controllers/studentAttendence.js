@@ -6,9 +6,7 @@ const error = require('../utils/error');
 const getAttendence = async (req, res, next) => {
 	try {
 		const adminAttendenceId = req.params.id;
-    const adminAttendence = await AdminAttendence.findById({
-      adminAttendenceId,
-    });
+    const adminAttendence = await AdminAttendence.findById(adminAttendenceId);
     if (!adminAttendence) {
       throw error("Invalid Attendence Id");
     }
@@ -17,7 +15,13 @@ const getAttendence = async (req, res, next) => {
       throw error("Attendence Is Already Completed");
 		}
 
-		const attendence = new StudentAttendence({
+		let attendence = StudentAttendence.find({ adminAttendence: adminAttendenceId, user: req.user._id });
+
+		if (attendence) {
+			throw error('You Already Registered', 400)
+		}
+
+	  attendence = new StudentAttendence({
 			user: req.user._id,
 			adminAttendence: adminAttendenceId
 		})
